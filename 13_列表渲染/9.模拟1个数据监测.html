@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <script>
+        let data = {
+            name : "atguigu",
+            address : "beijing"
+        }
+
+        // 创建1个监视的实例对象，遍历目标对象data所有的key，通过Object.defineProperty将目标对象
+        // 所有属性定义到监视的实例对象，访问监视对象的属性的时候，调用的是目标对象的属性值，更新监视对象的属性的时候，触发set，更新目标对象的值
+        let observer = new Observer(data);
+        console.log(observer);
+
+        // 简单模拟监视对象，正常应该递归所有属性，包括引用类型的属性
+        function Observer(obj) {
+           let keys =  Object.keys(obj);
+           keys.forEach((key) => {
+                Object.defineProperty(this,key,{
+                    get() {
+                        return obj[key];
+                    },
+
+                    set(val) {
+                        obj[key] = val;
+                        console.log(`${key}被修改了，模拟更新dom对象`)
+                    }
+                })
+           })
+        }
+    </script>
+</body>
+</html>

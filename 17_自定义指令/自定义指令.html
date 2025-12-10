@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+
+    <!-- 
+            需求1:定义1个v-big指令。和v-text功能类似，但会把绑定的值放大10倍
+            需求2:定义1个v-fbind指令。和v-bind功能类似，但可以让默认绑定的input元素默认获取焦点
+
+            自定义指令总结：
+                1.定义语法：
+                    局部指令:
+                        new Vue({                              
+                            directives:(指令名:配置对象)   或 
+                        })
+
+                         new Vue({
+                            diretives() {
+                            }
+                         }) 
+                    全局指令：
+                        Vue.directive(指令名，配置对象)。或 Vue.directive(指令名,回调函数)
+                 
+                2. 配置对象中常用的三个回调
+                    1. bind:指令与元素成功绑定的时候
+                    2. inserted:  指令所在元素被插入到页面时候调用
+                    3. update: 指令所在模板被重新解析的时候调用
+
+                3. 备注
+                    1.指令定义时候不加v，但使用的时候需要加v
+                    2.指令名如果是多个单词，要使用kebab-case命名方式，不要使用camelCase使用
+        -->
+    <div id="root">
+        <h2>当前的n是 <span v-text="n"></span></h2>
+        <h2>放大10倍后的n是 <span v-big="n"></span></h2>
+        <!-- <h2>放大10倍后的n是 <span v-big-number="n"></span></h2> -->
+        <button @click="n++">点我n+1</button>
+        <input type="text" v-fbind:value="n">
+        <hr>
+    </div>
+
+    <div id="root2">
+        <input type="text" v-fbind:value="x">
+         <button @click="x++">点我x+1</button>
+    </div>
+    <script>
+        // Vue全局指令
+        // Vue.directive('fbind', {
+        //     // 钩子函数 bind inserted. update.这里的函数应该是作为vue的回调函数使用了，是作为1个函数被vue单独调用的，所以this是window
+        //     // 指令与元素成功绑定的时候 （初始化的时候）
+        //     bind(element, binding) {
+        //         console.log(this);
+        //         console.log("bind");
+        //         element.value = binding.value;
+        //     },
+        //     // 指令所在的元素被插入页面的时候
+        //     inserted(element, binding) {
+        //         console.log(this);
+        //         console.log("inserted")
+        //         element.focus();
+        //     },
+        //     // 指令所在的模板被重新解析的时候
+        //     update(element, binding) {
+        //         console.log(this);
+        //         console.log("update")
+        //         element.value = binding.value;
+        //         element.focus();
+        //     }
+        // })
+
+        new Vue({
+            el: "#root",
+            data: {
+                n: 1
+            },
+            directives: {
+                // big函数什么时候会被调用 1.指令与元素成功绑定的时候(一上来) 2.指令所在的模板被重新解析的时候,比如data有个name属性，name属性被修改时候也会调用big
+                big(element, binding) {
+                    console.log(element, binding)
+                    element.innerText = binding.value * 10;
+                },
+                // 'big-number': function (element, binding) {
+                //     console.log(element, binding)
+                //     element.innerText = binding.value * 10;
+                // },
+                // element.focus函数调用的时候，这时候真实dom还没生成，所以不生效,也就是初始的时候不会获取焦点
+                // fbind(element,binding) {
+                //     element.value = binding.value;
+                //     element.focus();
+                // }
+
+                // Vue局部指令
+                fbind: {
+                    // 钩子函数 bind inserted. update.这里的函数应该是作为vue的回调函数使用了，是作为1个函数被vue单独调用的，所以this是window
+                    // 指令与元素成功绑定的时候 （初始化的时候）
+                    bind(element, binding) {
+                        console.log(this);
+                        console.log("bind");
+                        element.value = binding.value;
+                    },
+                    // 指令所在的元素被插入页面的时候
+                    inserted(element, binding) {
+                        console.log(this);
+                        console.log("inserted")
+                        element.focus();
+                    },
+                    // 指令所在的模板被重新解析的时候
+                    update(element, binding) {
+                        console.log(this);
+                        console.log("update")
+                        element.value = binding.value;
+                        element.focus();
+                    }
+                }
+            }
+        })
+
+        // new Vue({
+        //     el : "#root2",
+        //     data: {
+        //         x : 1
+        //     }
+        // })
+    </script>
+</body>
+
+</html>

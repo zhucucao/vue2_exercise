@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="root">
+
+        <!-- 
+            v-for指令
+                1.用于展示列表数据
+                2.语法。v-for="(item,index) in xxx" :key="yyy",
+                3.可遍历：数组，对象，字符串（用的很少），指定次数（用的更少）
+        -->
+        <!-- 遍历数组 -->
+         <h2>遍历数组</h2>
+         <button @click="update">更新马冬梅信息</button>
+         <ul>
+            <li v-for="(item,index) in persons" :key="index">
+                <!-- {{item}} -->
+               {{item.name}} - {{item.age}}
+            </li>
+         </ul>
+
+    </div>
+    <script>
+        new Vue({
+            el : "#root",
+            data : {
+                persons: [
+                    {id:1,name:'马冬梅',age:28},
+                    {id:2,name:'周杰伦',age:29},
+                    {id:3,name:'温兆伦',age:30}
+                ]
+            },
+            methods: {
+                update() {
+                    // 正常更新
+                    // this.persons[0].name="小梅花"
+                    // this.persons[0].age=18;
+
+                    // 对象更新 数据更新但是dom没更新
+                    this.persons[0] = {id:1,name:"小梅花",age:19}
+                }
+            }
+        })
+    </script>
+</body>
+</html>

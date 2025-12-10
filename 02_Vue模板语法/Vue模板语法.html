@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <script src="../js/vue.js"></script>
+</head>
+<body>
+
+    <!-- 
+        Vue模板有两大类
+            1.插值语法：
+                功能：用于解析标签体内容
+                写法： {{xxx}} xxx是js表达式，可以直接读到Vue实例中的data的所有属性
+            2.指令语法：
+                功能：用于解析标签：v-bind标签属性，v-if 标签题内容，绑定事件 v-on    
+                备注：vue中很多指令，并且形式都是v-??? 此处只以v-bind为例
+    -->
+    <div id="root">
+        <h1>插值语法</h1>
+        <h3>你好: {{name}}</h3>
+        <hr>
+        <h1>指令语法</h1>
+
+        <a v-bind:href="url">点我链接百度</a>
+        
+        <!-- 指定表达式 v-bind:属性='js表达式(取的是data属性当中对象的属性)' -->
+        <a v-bind:href='school.url.toUpperCase()' x="hello">指令表达式</a>
+        <!-- v-bind 将js表达式中的某个属性复制给 :后的属性 -->
+        <a v-bind:href='school.url.toUpperCase()' v-bind:x="name">指令表达式-js语法</a>
+        <!-- v-bind 简写形式 :替代v-bind -->
+        <a :href='school.url.toUpperCase()' v-bind:x="name">指令表达式-省略模式</a>
+    </div>
+
+    <script>
+        new Vue({
+            el : '#root',
+            // data : {
+            //     name : "ming",
+            //     url : "https://www.baidu.com"
+            // }
+            data : {
+                name : "ming",
+                url : "www.baidu.com",
+                school : {
+                    url : "https://www.jd.com",
+                    name : "北京大学"
+                }
+            }
+        })
+    </script>
+</body>
+</html>

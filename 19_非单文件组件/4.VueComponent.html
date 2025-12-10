@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="../js/vue2.7.js"></script>
+</head>
+
+<body>
+    <div id="root">
+
+    </div>
+
+    <script type="text/javascript">
+        const school = Vue.extend({
+            name: "school",
+            template: `<div>
+                <h1>学校名称:{{name}}</h1>
+                <h2>学校地址:{{address}}</h2>
+                </div>`,
+            data() {
+                return {
+                    name: "尚硅谷",
+                    address: "北京"
+                }
+            }
+        })
+
+        new Vue({
+            el : "#root",
+            template:`<school></school>`,
+            components:{school}
+        })
+
+        console.log("@",school);
+    </script>
+</body>
+
+</html>

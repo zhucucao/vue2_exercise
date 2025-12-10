@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue2过滤器教程</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+    .header {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    .header p {
+      color: #7f8c8d;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .concept-section, .example-section {
+      flex: 1;
+      min-width: 300px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+    }
+    h2 {
+      color: #3498db;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+    h3 {
+      color: #2c3e50;
+      margin: 20px 0 10px;
+    }
+    .code-block {
+      background-color: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+    }
+    .example {
+      background-color: #f8f9fa;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    .example-item {
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed #ddd;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    .filter-result {
+      background-color: #e7f5fe;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+    .filter-original {
+      color: #7f8c8d;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .note {
+      background-color: #e7f5fe;
+      border-left: 4px solid #3498db;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .warning {
+      background-color: #fdecea;
+      border-left: 4px solid #e74c3c;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .filters-list {
+      list-style-type: none;
+    }
+    .filters-list li {
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 5px;
+    }
+    .filter-name {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    .filter-desc {
+      color: #7f8c8d;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <h1>Vue2过滤器教程</h1>
+      <p>学习Vue2中过滤器的概念、语法和使用方法</p>
+    </div>
+    
+    <div class="container">
+      <div class="concept-section">
+        <h2>过滤器概念</h2>
+        
+        <h3>什么是过滤器？</h3>
+        <p>Vue.js允许你自定义过滤器，可用于一些常见的文本格式化。过滤器可以用在两个地方：双花括号插值和v-bind表达式。</p>
+        
+        <h3>过滤器语法</h3>
+        <div class="code-block">
+          &lt;!-- 在双花括号中 --&gt;<br>
+          {{ message | filterName }}<br><br>
+          
+          &lt;!-- 在v-bind中 --&gt;<br>
+          &lt;div v-bind:id="rawId | formatId"&gt;&lt;/div&gt;<br><br>
+          
+          &lt;!-- 过滤器串联 --&gt;<br>
+          {{ message | filterA | filterB }}<br><br>
+          
+          &lt;!-- 接收参数 --&gt;<br>
+          {{ message | filterA('arg1', arg2) }}
+        </div>
+        
+        <h3>内置过滤器</h3>
+        <p>Vue 2.x没有内置过滤器，但你可以创建自己的过滤器。</p>
+        
+        <h3>自定义过滤器</h3>
+        <p>你可以在组件选项或全局定义过滤器：</p>
+        <div class="code-block">
+          // 全局过滤器<br>
+          Vue.filter('capitalize', function (value) {<br>
+          &nbsp;&nbsp;if (!value) return ''<br>
+          &nbsp;&nbsp;value = value.toString()<br>
+          &nbsp;&nbsp;return value.charAt(0).toUpperCase() + value.slice(1)<br>
+          })<br><br>
+          
+          // 局部过滤器<br>
+          filters: {<br>
+          &nbsp;&nbsp;capitalize: function (value) {<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;if (!value) return ''<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;value = value.toString()<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;return value.charAt(0).toUpperCase() + value.slice(1)<br>
+          &nbsp;&nbsp;}<br>
+          }
+        </div>
+        
+        <div class="note">
+          <p><strong>注意：</strong>Vue 3.x中已移除过滤器功能，建议使用计算属性或方法代替。</p>
+        </div>
+        
+        <div class="warning">
+          <p><strong>警告：</strong>过滤器函数总是接收表达式的值作为第一个参数，其他参数作为后续参数。</p>
+        </div>
+        
+        <h3>常用过滤器示例</h3>
+        <ul class="filters-list">
+          <li>
+            <div class="filter-name">日期格式化 (dateFormat)</div>
+            <div class="filter-desc">将日期格式化为指定格式</div>
+          </li>
+          <li>
+            <div class="filter-name">货币格式化 (currency)</div>
+            <div class="filter-desc">将数字格式化为货币形式</div>
+          </li>
+          <li>
+            <div class="filter-name">首字母大写 (capitalize)</div>
+            <div class="filter-desc">将字符串首字母大写</div>
+          </li>
+          <li>
+            <div class="filter-name">限制长度 (truncate)</div>
+            <div class="filter-desc">限制字符串长度并添加省略号</div>
+          </li>
+          <li>
+            <div class="filter-name">百分比 (percentage)</div>
+            <div class="filter-desc">将小数转换为百分比形式</div>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="example-section">
+        <h2>过滤器示例</h2>
+        
+        <div class="example">
+          <h3>1. 首字母大写</h3>
+          <div class="input-group">
+            <label>输入文本：</label>
+            <input type="text" v-model="textInput" placeholder="输入任意文本">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ textInput | capitalize }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ textInput }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>2. 货币格式化</h3>
+          <div class="input-group">
+            <label>输入金额：</label>
+            <input type="number" v-model.number="price" placeholder="输入数字">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ price | currency('￥') }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ price }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>3. 日期格式化</h3>
+          <div class="input-group">
+            <label>选择日期：</label>
+            <input type="date" v-model="selectedDate">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ selectedDate | dateFormat }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ selectedDate }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>4. 文本截断</h3>
+          <div class="input-group">
+            <label>输入长文本：</label>
+            <textarea v-model="longText" placeholder="输入长文本"></textarea>
+          </div>
+          <div class="input-group">
+            <label>截断长度：</label>
+            <input type="number" v-model.number="truncateLength" min="1" max="100">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ longText | truncate(truncateLength) }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ longText }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>5. 百分比格式化</h3>
+          <div class="input-group">
+            <label>输入小数 (0-1)：</label>
+            <input type="number" v-model.number="decimalValue" min="0" max="1" step="0.01">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ decimalValue | percentage }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ decimalValue }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>6. 过滤器串联</h3>
+          <div class="input-group">
+            <label>输入文本：</label>
+            <input type="text" v-model="multiFilterText" placeholder="输入任意文本">
+          </div>
+          <div class="filter-result">
+            过滤结果：{{ multiFilterText | capitalize | exclaim }}
+          </div>
+          <div class="filter-original">
+            原始值：{{ multiFilterText }}
+          </div>
+        </div>
+        
+        <div class="example">
+          <h3>7. 在v-bind中使用过滤器</h3>
+          <div class="input-group">
+            <label>输入ID：</label>
+            <input type="text" v-model="idInput" placeholder="输入ID">
+          </div>
+          <div class="filter-result">
+            生成的ID属性：<span v-bind:id="idInput | formatId">这个元素的ID是 "{{ idInput | formatId }}"</span>
+          </div>
+          <div class="filter-original">
+            原始值：{{ idInput }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局过滤器
+    Vue.filter('exclaim', function(value) {
+      if (!value) return '';
+      return value + '!';
+    });
+    
+    Vue.filter('formatId', function(value) {
+      if (!value) return '';
+      return 'id-' + value.toLowerCase().replace(/\s+/g, '-');
+    });
+
+    new Vue({
+      el: '#app',
+      data: {
+        textInput: 'hello world',
+        price: 1234.56,
+        selectedDate: new Date().toISOString().substr(0, 10),
+        longText: '这是一段非常长的文本，需要被截断显示，以避免破坏页面布局。',
+        truncateLength: 20,
+        decimalValue: 0.4567,
+        multiFilterText: '过滤器很棒',
+        idInput: 'My Custom ID'
+      },
+      // 局部过滤器
+      filters: {
+        capitalize: function(value) {
+          if (!value) return '';
+          value = value.toString();
+          return value.charAt(0).toUpperCase() + value.slice(1);
+        },
+        currency: function(value, symbol = '¥') {
+          if (value === undefined || value === null) return '';
+          return symbol + Number(value).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        },
+        dateFormat: function(value) {
+          if (!value) return '';
+          const date = new Date(value);
+          const year = date.getFullYear();
+          const month = (date.getMonth() + 1).toString().padStart(2, '0');
+          const day = date.getDate().toString().padStart(2, '0');
+          return `${year}年${month}月${day}日`;
+        },
+        truncate: function(value, length = 20) {
+          if (!value) return '';
+          if (value.length <= length) return value;
+          return value.substring(0, length) + '...';
+        },
+        percentage: function(value) {
+          if (value === undefined || value === null) return '';
+          return (Number(value) * 100).toFixed(2) + '%';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

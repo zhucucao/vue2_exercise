@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue 2 示例</title>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script> -->
+    <script src="../js/vue.js">
+    </script>
+</head>
+<body>
+    <div id="app">
+        <p>{{ message }}</p>
+        <button @click="increment">点击 +1</button>
+        <p>计数: {{ count }}</p>
+    </div>
+
+    <script>
+        Vue.config.productionTip = false // 阻止vue在启动时生成生产提示
+
+        new Vue({
+            el: '#app',  // 挂载点
+            data: {      // 数据
+                message: 'Hello Vue 2!',
+                count: 0
+            },
+            methods: {   // 方法
+                increment() {
+                    this.count++;
+                }
+            },
+            computed: {  // 计算属性
+                doubleCount() {
+                    return this.count * 2;
+                }
+            },
+            watch: {     // 侦听器
+                count(newVal, oldVal) {
+                    console.log(`count 从 ${oldVal} 变为 ${newVal}`);
+                }
+            },
+            created() {  // 生命周期钩子
+                console.log('Vue 实例已创建');
+            }
+        });
+    </script>
+</body>
+</html>

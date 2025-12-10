@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+        // 模拟 Vue 实例
+        const vm = {};
+
+        // 你的原始数据
+        const data = {
+            message: 'Hello, Vue!'
+        };
+
+        // 模拟 Vue 内部的数据代理过程
+        Object.defineProperty(vm, 'message', {
+            enumerable: true,
+            configurable: true,
+            get() {
+                // 当你访问 vm.message 时，实际上是去 data.message 里取值
+                console.log('代理对象正在读取原始数据');
+                return data.message;
+            },
+            set(newValue) {
+                // 当你修改 vm.message 时，实际上是去修改 data.message 的值
+                console.log('代理对象正在修改原始数据');
+                data.message = newValue;
+            }
+        });
+
+        // 通过代理对象访问和修改数据
+        console.log(vm.message); // 输出：'代理对象正在读取原始数据' -> 'Hello, Vue!'
+
+        vm.message = 'Hi, World!'; // 输出：'代理对象正在修改原始数据'
+
+        console.log(vm.message); // 输出：'代理对象正在读取原始数据' -> 'Hi, World!'
+
+        // 原始数据也已经被同步修改
+        console.log(data.message); // 输出：'Hi, World!'
+    </script>
+</body>
+
+</html>

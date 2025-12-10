@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vue v-bind Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        .active {
+            color: green;
+            font-weight: bold;
+        }
+        .textLarge {
+            font-size: 50px;
+        }
+        .disabled-btn {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <h2>图片绑定</h2>
+        <img :src="imgUrl" :alt="imgAlt" width="200" height="150">
+        <hr>
+
+        <h2>Class 绑定 - 对象</h2>
+        <div :class="{ active: isActive, textLarge: isLargeText }">
+            这段文字会根据 isActive 和 isLargeText 的值改变样式。
+        </div>
+        <button @click="toggleActive">切换 active 状态</button>
+        <hr>
+
+        <h2>Style 绑定 - 对象</h2>
+        <div :style="{ color: textColor, 'font-size': fontSize + 'px' }">
+            这段文字会根据数据改变颜色和字体大小。
+        </div>
+        <button @click="changeColor">改变颜色</button>
+        <hr>
+
+        <h2>混合应用</h2>
+        <button 
+          :class="{ 'disabled-btn': isButtonDisabled }" 
+          :disabled="isButtonDisabled">
+          {{ isButtonDisabled ? '已禁用' : '可点击' }}
+        </button>
+        <button @click="toggleButtonDisabled">切换按钮禁用状态</button>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                imgUrl: 'https://cn.vuejs.org/images/logo.svg',
+                imgAlt: 'Vue Logo',
+                isActive: false,
+                isLargeText: false,
+                textColor: 'blue',
+                fontSize: 16,
+                isButtonDisabled: true
+            },
+            methods: {
+                toggleActive() {
+                    this.isActive = !this.isActive;
+                    this.isLargeText = !this.isLargeText;
+                },
+                changeColor() {
+                    this.textColor = this.textColor === 'blue' ? 'red' : 'blue';
+                    this.changeFontSize();
+                },
+                changeFontSize() {
+                    this.fontSize = this.fontSize === 16 ? 50 : 16;
+                },
+                toggleButtonDisabled() {
+                    this.isButtonDisabled = !this.isButtonDisabled;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

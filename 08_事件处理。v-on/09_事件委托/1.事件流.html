@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事件委托示例</title>
+    <style>
+        #myList {
+            border: 1px solid #ccc;
+            padding: 10px;
+            width: 300px;
+            list-style: none;
+            margin: 20px auto;
+        }
+        #myList li {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            cursor: pointer;
+        }
+        #myList li:hover {
+            background-color: #e0e0e0;
+        }
+        #addMore {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <ul id="myList">
+      <li data-id="1">商品 A - 点击查看详情</li>
+      <li data-id="2">商品 B - 点击查看详情</li>
+      <li data-id="3">商品 C - 点击查看详情</li>
+    </ul>
+
+    <button id="addMore">添加更多商品</button>
+
+    <script>
+        const myList = document.getElementById('myList');
+        const addMoreButton = document.getElementById('addMore');
+        let nextId = 4; // 用于生成新的商品 ID
+
+        // **关键步骤：在父元素上绑定监听器**
+        myList.addEventListener('click', function(event) {
+            // event.target 是实际被点击的元素
+            // 检查被点击的元素是否是 <li> 标签
+            if (event.target.tagName === 'LI') {
+                const itemId = event.target.dataset.id; // 获取自定义数据属性
+                console.log(`你点击了商品：${event.target.textContent} (ID: ${itemId})`);
+
+                // 示例：改变点击项的背景色
+                event.target.style.backgroundColor = '#d4edda'; // 绿色背景
+                setTimeout(() => {
+                    event.target.style.backgroundColor = '#f9f9f9'; // 恢复
+                }, 300);
+            }
+        });
+
+        // 动态添加列表项的函数
+        addMoreButton.addEventListener('click', function() {
+            const newItem = document.createElement('li');
+            newItem.textContent = `商品 ${String.fromCharCode(64 + nextId)} - 点击查看详情`;
+            newItem.dataset.id = nextId; // 设置自定义数据属性
+            myList.appendChild(newItem);
+            nextId++;
+            console.log('新商品已添加。');
+        });
+    </script>
+
+</body>
+</html>

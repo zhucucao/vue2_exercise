@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue 2 示例</title>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script> -->
+    <script src="../js/vue.js">
+    </script>
+</head>
+<body>
+
+    <!-- 
+        初识vue
+        1.想让vue工作，就必须创建1个vue实例，且要传入1个配置对象
+        2.root容器里面的代码依然复合html规范，混入了1些特殊的vue语法
+        3. root容器里面的代码被称为。Vue模板
+
+        4.Vue实例和容器是11对应的
+        5.真是开发中，只有1个vue实例，并且会配合组件一起使用 
+        6。 模板中的花括号语法 {{属性}},要写js表达式，自动读取Vue实例中的data属性
+        7. 一旦data中的数据发生改变，那么页面中用到该数据的地方也会自动更新
+    -->
+    <div id="root">
+        <h1>Hello,{{name.toUpperCase()}}, {{address}}</h1>
+    </div>
+
+    <script>
+        Vue.config.productionTip = false // 阻止vue在启动时生成生产提示
+
+        // 创建vue实例
+        new Vue({
+            el : '#root', // el 用于指定当前Vue实例为哪个容器服务，值通常为css选择器字符串
+            data : {  // data用于存储数据，数据供el所指定的容器去使用，值我们暂且写成1个对象
+                name : 'atguigu',
+                address : '北京'
+            }
+        })
+    </script>
+</body>
+</html>

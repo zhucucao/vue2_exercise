@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>错误的 Demo：data 为对象</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        .counter-container {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h2>计数器组件的错误用法</h2>
+        <p>注意：点击任何一个计数器的按钮，另一个也会跟着变化。</p>
+        <hr>
+
+        <div class="counter-container">
+            <h3>第一个计数器</h3>
+            <my-counter></my-counter>
+        </div>
+
+        <div class="counter-container">
+            <h3>第二个计数器</h3>
+            <my-counter></my-counter>
+        </div>
+    </div>
+
+    <script>
+        // 定义一个组件，但它的 data 是一个对象。
+        // 这是错误的写法，会导致数据被所有组件实例共享。
+        const MyCounter = {
+            template: `
+                <div>
+                    <p>你点击了 {{ count }} 次。</p>
+                    <button @click="increment">点击我</button>
+                </div>
+            `,
+            // 这是一个错误的写法！
+            // 所有 <my-counter> 实例都将共享这个相同的 data 对象。
+            data: {
+                count: 0
+            },
+            methods: {
+                increment() {
+                    this.count++;
+                    console.log(`当前计数器的值：${this.count}`);
+                }
+            }
+        };
+
+        new Vue({
+            el: '#app',
+            components: {
+                'my-counter': MyCounter
+            }
+        });
+    </script>
+</body>
+</html>

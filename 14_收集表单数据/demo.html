@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue2 表单数据收集教程</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+    .header {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    .header p {
+      color: #7f8c8d;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .concept-section, .example-section {
+      flex: 1;
+      min-width: 300px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+    }
+    h2 {
+      color: #3498db;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+    }
+    h3 {
+      color: #2c3e50;
+      margin: 15px 0 10px;
+    }
+    .code-block {
+      background-color: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+    .radio-group, .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 8px;
+    }
+    .radio-label, .checkbox-label {
+      display: flex;
+      align-items: center;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    input[type="radio"], input[type="checkbox"] {
+      margin-right: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .error {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .data-container {
+      background: #f8f9fa;
+      border-radius: 6px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    .data-item {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .data-label {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    .data-value {
+      margin-top: 5px;
+      color: #7f8c8d;
+    }
+    .required::after {
+      content: " *";
+      color: #e74c3c;
+    }
+    .note {
+      background-color: #e7f5fe;
+      border-left: 4px solid #3498db;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 0 4px 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <h1>Vue2 表单数据收集教程</h1>
+      <p>学习Vue2中如何使用v-model指令收集和处理表单数据</p>
+    </div>
+    
+    <div class="container">
+      <div class="concept-section">
+        <h2>基础概念</h2>
+        
+        <h3>1. v-model 指令</h3>
+        <p>v-model 指令在表单输入元素上创建双向数据绑定。</p>
+        <div class="code-block">
+          &lt;input type="text" v-model="message"&gt;
+        </div>
+        
+        <h3>2. 文本输入</h3>
+        <p>使用 v-model 绑定文本输入框的值。</p>
+        <div class="code-block">
+          &lt;input type="text" v-model="user.name"&gt;
+        </div>
+        
+        <h3>3. 文本区域</h3>
+        <p>文本区域使用 v-model 的方式与文本输入相同。</p>
+        <div class="code-block">
+          &lt;textarea v-model="user.bio"&gt;&lt;/textarea&gt;
+        </div>
+        
+        <h3>4. 复选框</h3>
+        <p>单个复选框绑定到布尔值，多个复选框绑定到数组。</p>
+        <div class="code-block">
+          &lt;input type="checkbox" v-model="checked"&gt; &lt;!-- 布尔值 --&gt;<br>
+          &lt;input type="checkbox" value="music" v-model="hobbies"&gt; &lt;!-- 数组 --&gt;
+        </div>
+        
+        <h3>5. 单选按钮</h3>
+        <p>单选按钮需要显式声明 value 值，v-model 绑定到单一值。</p>
+        <div class="code-block">
+          &lt;input type="radio" value="male" v-model="gender"&gt;
+        </div>
+        
+        <h3>6. 选择框</h3>
+        <p>单选选择框绑定到单一值，多选选择框绑定到数组。</p>
+        <div class="code-block">
+          &lt;select v-model="selectedCity"&gt;<br>
+          &nbsp;&nbsp;&lt;option v-for="city in cities" :value="city"&gt;<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;{{ city }}<br>
+          &nbsp;&nbsp;&lt;/option&gt;<br>
+          &lt;/select&gt;
+        </div>
+        
+        <h3>7. 修饰符</h3>
+        <p>Vue 为 v-model 提供了三个修饰符：</p>
+        <ul>
+          <li><strong>.lazy</strong> - 在 change 事件之后同步</li>
+          <li><strong>.number</strong> - 将输入值转为数值类型</li>
+          <li><strong>.trim</strong> - 自动过滤输入的首尾空格</li>
+        </ul>
+        <div class="code-block">
+          &lt;input v-model.lazy="msg"&gt; &lt;!-- 在 "change" 时更新 --&gt;<br>
+          &lt;input v-model.number="age" type="number"&gt; &lt;!-- 转换为数字 --&gt;<br>
+          &lt;input v-model.trim="msg"&gt; &lt;!-- 去除首尾空格 --&gt;
+        </div>
+        
+        <div class="note">
+          <p><strong>注意：</strong>v-model 会忽略所有表单元素的 value、checked、selected 特性的初始值，而总是将 Vue 实例的数据作为数据来源。</p>
+        </div>
+      </div>
+      
+      <div class="example-section">
+        <h2>实践示例</h2>
+        
+        <form @submit.prevent="submitForm">
+          <div class="form-group">
+            <label for="name" class="required">姓名</label>
+            <input type="text" id="name" v-model.trim="formData.name" placeholder="请输入您的姓名">
+            <div class="error" v-if="errors.name">{{ errors.name }}</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="email" class="required">邮箱</label>
+            <input type="email" id="email" v-model.trim="formData.email" placeholder="请输入您的邮箱">
+            <div class="error" v-if="errors.email">{{ errors.email }}</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="required">性别</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" value="male" v-model="formData.gender"> 男
+              </label>
+              <label class="radio-label">
+                <input type="radio" value="female" v-model="formData.gender"> 女
+              </label>
+            </div>
+            <div class="error" v-if="errors.gender">{{ errors.gender }}</div>
+          </div>
+          
+          <div class="form-group">
+            <label>兴趣爱好</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="reading" v-model="formData.hobbies"> 阅读
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="sports" v-model="formData.hobbies"> 运动
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="music" v-model="formData.hobbies"> 音乐
+              </label>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="city" class="required">所在城市</label>
+            <select id="city" v-model="formData.city">
+              <option disabled value="">请选择</option>
+              <option v-for="(city, index) in cities" :key="index" :value="city">{{ city }}</option>
+            </select>
+            <div class="error" v-if="errors.city">{{ errors.city }}</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="bio">个人简介</label>
+            <textarea id="bio" v-model.trim="formData.bio" rows="4" placeholder="请简要介绍自己..."></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.agree"> 我同意相关条款和隐私政策
+            </label>
+            <div class="error" v-if="errors.agree">{{ errors.agree }}</div>
+          </div>
+          
+          <button type="submit">提交表单</button>
+        </form>
+        
+        <div class="data-container">
+          <h3>收集到的数据：</h3>
+          
+          <div class="data-item">
+            <div class="data-label">姓名:</div>
+            <div class="data-value">{{ formData.name || '尚未输入' }}</div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">邮箱:</div>
+            <div class="data-value">{{ formData.email || '尚未输入' }}</div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">性别:</div>
+            <div class="data-value">
+              <span v-if="formData.gender === 'male'">男</span>
+              <span v-else-if="formData.gender === 'female'">女</span>
+              <span v-else>尚未选择</span>
+            </div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">兴趣爱好:</div>
+            <div class="data-value">
+              <span v-if="formData.hobbies && formData.hobbies.length">
+                {{ formData.hobbies.join(', ') }}
+              </span>
+              <span v-else>尚未选择</span>
+            </div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">所在城市:</div>
+            <div class="data-value">{{ formData.city || '尚未选择' }}</div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">个人简介:</div>
+            <div class="data-value">{{ formData.bio || '尚未输入' }}</div>
+          </div>
+          
+          <div class="data-item">
+            <div class="data-label">同意条款:</div>
+            <div class="data-value">{{ formData.agree ? '是' : '否' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        formData: {
+          name: '',
+          email: '',
+          gender: '',
+          hobbies: [],
+          city: '',
+          bio: '',
+          agree: false
+        },
+        errors: {},
+        cities: ['北京', '上海', '广州', '深圳', '杭州', '成都', '武汉', '西安']
+      },
+      methods: {
+        validateForm() {
+          this.errors = {};
+          
+          if (!this.formData.name) {
+            this.errors.name = '姓名是必填项';
+          }
+          
+          if (!this.formData.email) {
+            this.errors.email = '邮箱是必填项';
+          } else if (!/.+@.+\..+/.test(this.formData.email)) {
+            this.errors.email = '请输入有效的邮箱地址';
+          }
+          
+          if (!this.formData.gender) {
+            this.errors.gender = '请选择性别';
+          }
+          
+          if (!this.formData.city) {
+            this.errors.city = '请选择城市';
+          }
+          
+          if (!this.formData.agree) {
+            this.errors.agree = '必须同意条款才能提交';
+          }
+          
+          return Object.keys(this.errors).length === 0;
+        },
+        submitForm() {
+          if (this.validateForm()) {
+            alert('表单提交成功！');
+            // 在实际应用中，这里可以发送数据到服务器
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vue v-model Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        .container {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="container">
+            <h3>文本输入</h3>
+            <label>输入你的名字:</label>
+            <input type="text" v-model="name" placeholder="请输入...">
+            <p>你好，{{ name }}！</p>
+        </div>
+
+        <div class="container">
+            <h3>文本域</h3>
+            <label>写下你的想法:</label>
+            <textarea v-model="message" placeholder="请输入你的想法..."></textarea>
+            <p>你的想法是: {{ message }}</p>
+        </div>
+
+        <div class="container">
+            <h3>单选按钮</h3>
+            <input type="radio" id="gender-male" value="male" v-model="gender">
+            <label for="gender-male">男</label>
+            <input type="radio" id="gender-female" value="female" v-model="gender">
+            <label for="gender-female">女</label>
+            <p>你的性别是: {{ gender }}</p>
+        </div>
+
+        <div class="container">
+            <h3>复选框 - 单个</h3>
+            <input type="checkbox" id="agree" v-model="agreeTerms">
+            <label for="agree">我同意用户协议</label>
+            <p>{{ agreeTerms ? '已同意' : '未同意' }}</p>
+        </div>
+
+        <div class="container">
+            <h3>复选框 - 多个</h3>
+            <p>你喜欢的编程语言:</p>
+            <input type="checkbox" id="vue" value="Vue" v-model="favoriteLanguages">
+            <label for="vue">Vue</label>
+            <input type="checkbox" id="react" value="React" v-model="favoriteLanguages">
+            <label for="react">React</label>
+            <input type="checkbox" id="angular" value="Angular" v-model="favoriteLanguages">
+            <label for="angular">Angular</label>
+            <p>你喜欢的语言是: {{ favoriteLanguages }}</p>
+        </div>
+
+        <div class="container">
+            <h3>下拉选择框</h3>
+            <select v-model="framework">
+                <option disabled value="">请选择一个框架</option>
+                <option>Vue</option>
+                <option>React</option>
+                <option>Angular</option>
+            </select>
+            <p>你选择的框架是: {{ framework }}</p>
+        </div>
+
+         <div class="container">
+            <h3>radio</h3>
+            <input id="openRadio" type="radio" name="radioSelect" value="true" v-model="openStatus">
+            <label for="openRadio">开启</label>
+            <input id="closeRadio" type="radio" name="radioSelect" value="false" v-model="openStatus">
+            <label for="openRadio">关闭</label>
+            <p>你选择的框架是: {{ openStatus }}</p>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                name: '',
+                message: '',
+                gender: '',
+                agreeTerms: false,
+                favoriteLanguages: [],
+                framework: '',
+                openStatus:true
+            }
+        });
+    </script>
+</body>
+</html>

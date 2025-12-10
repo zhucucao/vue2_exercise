@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Vue 2 示例</title>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script> -->
+    <script src="../js/vue.js">
+    </script>
+    <style>
+        * {
+            margin-top: 20px;
+        }
+
+        .demo1 {
+            background-color: skyblue;
+        }
+
+        .box1 {
+            padding: 5px;
+            background-color: lightcoral;
+        }
+
+        .box2 {
+            padding: 5px;
+            background-color: skyblue;
+        }
+
+        .list {
+            width: 200px;
+            height: 200px;
+            overflow: auto;
+        }
+
+        li {
+            height: 100px;
+            background-color: skyblue   ;
+        }
+    </style>
+</head>
+            <!--Vue中的事件修饰符
+                1.prevent: 阻止默认事件(常用)
+                2.stop: 阻止事件冒泡(常用)
+                3.once: 事件只触发一次(常用)
+                4.capture: 使用事件的捕获模式
+                5.self: 只有event.target是当前操作的元素时候，才触发事件回调
+                6.passive: 事件的默认行为立即执行，无需等待事件回调执行完毕
+            -->
+
+<body>
+    <div id="app">
+        <h2>欢迎来到{{name}}学习</h2>
+        <!-- 由于a的默认事件行为，会跳转链接 -->
+        <a href="https://www.baidu.com" @click="showInfo">点我提示信息</a>
+
+        <!-- 1. 阻止默认事件 (常用) -->
+        <a href="https://www.baidu.com" @click.prevent="showInfo">点我提示信息-组织默认事件</a>
+
+        <!-- 事件冒泡
+           由于 事件流的 冒泡机制，从目标元素从下到上传播事件，
+          其父级元素也会接收到这个事件并触发回调函数，因此这里会触发两次，目标元素的回调 和 父亲元素的回调-->
+        <div class="demo1" @click="showInfo">
+            <button @click="showInfo">点我提示信息-冒泡触发两次</button>
+        </div>
+
+        <!-- 2.stop:阻止事件冒泡  常用-->
+        <div class="demo1" @click="showInfo">
+            <button @click.stop="showInfo">点我提示信息-阻止事件冒泡</button>
+        </div>
+
+        <!-- 阻止冒泡 切 阻止默认行为 -->
+        <div class="demo1" @click="showInfo">
+            <button @click.stop.prevent="showInfo">点我提示信息-阻止事件冒泡</button>
+        </div>
+
+        <!-- 3. once:事件只触发一次 常用 -->
+        <button @click.once="showInfo">点我提示信息-事件只触发一次</button>
+
+        <!-- 事件流：3个阶段：捕获 目标 冒泡。其中 捕获阶段：从window对象开始向下进行传播，此时console输出为 2 1 顺序 -->
+        <div class="box1" @click="showMsg(1)">
+            div1
+            <div class="box2" @click="showMsg(2)">
+                div2-事件冒泡
+            </div>
+        </div>
+        <!-- 4. capture:使用事件的捕获模式:事件流:捕获阶段从window往下进行传播，触发box1的回调函数，先输出1，之后在目标阶段触发box2，输出2 -->
+
+        <div class="box1" @click.capture="showMsg(1)">
+            div1
+            <div class="box2" @click="showMsg(2)">
+                div2-事件捕获
+            </div>
+        </div>
+
+        <!--5. self 只有event.target是当前操作元素的时候才进行触发回调函数-->
+        <!-- 事件冒泡机制：触发父类元素click事件的回调函数。 -->
+        <div class="demo1" @click="showSelf">
+            <button @click="showSelf">点我提示信息-self-冒泡触发本身和父类回调函数</button>
+        </div>
+
+        <!-- @click.self：只有event.target是当前操作元素的时候才进行触发回道函数
+         如果div的click被触发，并且event.target必须是div的时候，才会触发showInfo的回调函数
+         ，button触发，此时target是button，因此子类button的事件传播到父类，父类的click无法触发  -->
+        <div class="demo1" @click.self="showSelf">
+            <button @click="showSelf">点我提示信息-self:只有event-target是当前操作的元素的时候才触发事件</button>
+        </div>
+
+
+         <!-- 滚动条自身滚动触发事件：按上下滚动也不会触发 -->
+         <!-- <ul @scroll="demo"  class="list">
+            <li>1</li>
+            <li>2</li>
+            <li>3</li>
+            <li>4</li>
+            <li>5</li>
+         </ul> -->
+
+         <!-- 滚轮滚动触发事件:拖着滚动条滚动不会触发事件 -->
+        <!-- 6. passive: 事件的默认行为立即执行，无需等待事件回调执行完毕-->
+          <!-- 滚动：执行demo函数，完毕后，滚动轮才滚动 -->
+          <ul @wheel="demo"  class="list">
+            <li>事件执行完毕后，才进行滚动</li>
+            <li>2</li>
+            <li>3</li>
+            <li>4</li>
+            <li>5</li>
+         </ul>
+
+           <ul @wheel.passive="demo"  class="list">
+            <li>事件的默认行为立即执行，无需等待事件回调执行完毕</li>
+            <li>2</li>
+            <li>3</li>
+            <li>4</li>
+            <li>5</li>
+         </ul>
+
+
+    </div>
+
+    <script>
+        Vue.config.productionTip = false // 阻止vue在启动时生成生产提示
+        new Vue({
+            el: '#app',
+            data: {
+                name: '尚硅谷'
+            },
+            methods: {
+                showInfo() {
+                    alert("点我提示信息")
+                },
+                showMsg(msg) {
+                    console.log(msg)
+                },
+                showSelf(e) {
+                    console.log(e.target)
+                },
+                demo() {
+                    for(let i = 0 ; i < 10000; i++) {
+                        console.log(i);
+                    }
+                }
+            }
+        })
+    </script>
+</body>
+
+</html>

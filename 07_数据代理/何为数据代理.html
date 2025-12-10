@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    
+
+     <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+
+        // 数据代理：通过1个对象代理另外1个对象中的属性操作(读写)
+        let obj = {
+            x : 100
+        }
+
+        let obj2 = {y : 200}
+
+        Object.defineProperty(obj2,'x', {
+            get() {
+                return obj.x;
+            },
+
+            set(value) {
+                obj.x = value;
+            }
+        })
+    </script>
+</body>
+</html>

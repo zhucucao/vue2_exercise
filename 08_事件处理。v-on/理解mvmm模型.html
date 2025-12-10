@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Vue v-model Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+
+<body>
+
+    <!-- 
+        事件的基本使用
+            1.使用 v-on:xxx 或者简写形式。@xxx 绑定事件，xxx是事件名称
+            2.事件的回调需要配置在methods对象中，最终在vm上
+            3.methods中配置的函数，不要使用箭头函数，否则this就不是vm实例了
+            4.methods中配置的函数，都是被Vue所管理的函数，this的指向是vm 或 组件的实例对象
+            5.@click="demo" 和 @click="demo($event)"效果一致，后置可以传自定义的参数
+    
+    -->
+
+    <div id="app">
+        <h1>欢迎来到{{name}}学习</h1>
+        <button v-on:click="showInfo1">点我提示信息1</button>
+        <button @click="showInfo2(number,$event)">点我提示信息2</button>
+    </div>
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+        const vm = new Vue({
+            el : '#app',
+            data : {
+                name : "尚硅谷"
+            },
+            methods : {
+                showInfo1(event) {
+                    alert("同学你好")
+                },
+                showInfo2(number,event) {
+                    console.log(this);
+                    console.log(number);
+                    alert("同学你好！！")
+                }
+            }
+            
+        })
+
+        console.log(vm);
+
+    </script>
+</body>
+
+</html>

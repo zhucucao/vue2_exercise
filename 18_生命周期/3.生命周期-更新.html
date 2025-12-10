@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Vue2 更新流程 Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <style>
+    .box { padding: 15px; margin: 10px 0; border: 2px solid #42b983; border-radius: 8px; }
+    button { margin: 5px; padding: 8px 16px; font-size: 14px; }
+    .log { font-family: monospace; font-size: 13px; color: #555; }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <h2>Vue 2 更新流程演示</h2>
+
+  <div class="box">
+    <p><strong>消息：</strong> {{ msg }}</p>
+    <p><strong>计数：</strong> {{ count }}</p>
+    <p><strong>计算属性：</strong> {{ doubleCount }}</p>
+  </div>
+
+  <button @click="updateMsg">改 msg（触发更新）</button>
+  <button @click="updateCount">改 count（触发更新）</button>
+  <button @click="batchUpdate">批量改（只触发一次更新）</button>
+
+  <hr>
+  <p class="log">打开控制台查看完整更新日志</p>
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data: {
+    msg: '初始消息',
+    count: 0
+  },
+  computed: {
+    doubleCount() {
+      console.log('%c[computed] doubleCount 被重新计算', 'color: #bada55');
+      return this.count * 2;
+    }
+  },
+  watch: {
+    count(newVal, oldVal) {
+      console.log(`%c[watch] count 从 ${oldVal} → ${newVal}`, 'color: #ff6700');
+    }
+  },
+
+  // ================== 更新相关生命周期 ==================
+  beforeUpdate() {
+    console.log('%c→ beforeUpdate：数据变了，即将重新渲染', 'color: #c60; font-weight: bold');
+    console.log('   当前 DOM 中的 msg:', document.querySelector('p strong')?.parentNode.textContent.includes(this.msg));
+  },
+
+  updated() {
+    console.log('%c→ updated：DOM 已更新完毕！', 'color: #090; font-weight: bold');
+    console.log('   当前 DOM 中的 msg:', document.querySelector('p strong')?.parentNode.textContent.includes(this.msg));
+  },
+
+  methods: {
+    updateMsg() {
+      console.log('%c[方法] 修改 msg', 'color: blue');
+      this.msg = '新消息 @ ' + new Date().toLocaleTimeString();
+    },
+
+    updateCount() {
+      console.log('%c[方法] 修改 count', 'color: blue');
+      this.count += 1;
+    },
+
+    batchUpdate() {
+      console.log('%c[方法] 批量修改（异步批量更新）', 'color: blue');
+      this.msg = '批量修改 msg';
+      this.count += 5;
+      this.msg = '再次修改 msg'; // 同一 tick 内多次修改
+      // 最终只会触发一次更新！
+    }
+  }
+});
+</script>
+
+</body>
+</html>

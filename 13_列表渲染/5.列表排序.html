@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+    <div id="root">
+
+        <!-- 
+            v-for指令
+                1.用于展示列表数据
+                2.语法。v-for="(item,index) in xxx" :key="yyy",
+                3.可遍历：数组，对象，字符串（用的很少），指定次数（用的更少）
+        -->
+        <!-- 遍历数组 -->
+        <input type="text" placeholder="请输入名称" v-model="keyword">
+        <button @click="sortType = 1">按年龄升序</button>
+        <button @click="sortType = 2">按年龄降序</button>
+        <button @click="sortType = 0">原顺序</button>
+        <ul>
+            <li v-for="(item,index) in filterPersons" :key="index">
+                {{item.name}} "-" {{item.age}}
+            </li>
+        </ul>
+    </div>
+    <script>
+        // 用computed属性实现
+        new Vue({
+            el: "#root",
+            data: {
+                keyword: "",
+                sortType: 0,  // "0原顺序 1 升序 2 降序"
+                persons: [
+                    { id: 1, name: '马冬梅', age: 30 },
+                    { id: 2, name: '周冬雨', age: 31 },
+                    { id: 3, name: '周杰伦', age: 19 },
+                    { id: 3, name: '温兆伦', age: 18 }
+                ],
+            },
+            computed: {
+                filterPersons() {
+                    // filter每次返回1个新数组，引用类型对象
+                   let result = this.persons.filter((p) => {
+                        return p.name.indexOf(this.keyword) !== -1;
+                    })
+
+                    if (this.sortType) {
+                        // sort方法影响原始数据
+                        result.sort((p1, p2) => {
+                            return this.sortType === 1 ? p1.age - p2.age : p2.age - p1.age;
+                        })
+                    }
+                    return result;
+                }
+            }
+        })
+    </script>
+</body>
+
+</html>

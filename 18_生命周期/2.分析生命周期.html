@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="root">
+        <h2>当前的值是:{{n}}</h2>
+        <button @click="add">点我+1</button>
+    </div>
+
+    <!-- <div id="root" :x="n">
+        
+    </div> -->
+</body>
+
+ <script>
+        new Vue({
+            el : "#root",
+            // template: '<div><h2>当前的值是:{{n}}</h2><button @click="add">点我+1</button></div>',
+            data : {
+                n : 1
+            },
+            methods : {
+                add() {
+                    this.n++;
+                }
+            },
+            // 组件实例刚创建，还未初始化 data、methods、computed、watch 此时访问不到 data 或 methods；很少使用
+            beforeCreate() {
+                console.log('beforeCreate');
+                console.log(this);
+            },
+            // 实例已创建，data、methods、computed 都已可用，但还未挂载到 DOM
+            // ① 发起 Ajax 请求；② 初始化数据；③ 操作非 DOM 逻辑
+            created() {
+                console.log('created');
+                console.log(this);
+            },
+            // 模板已编译成渲染函数，还未挂载到页面 几乎不用；此时 DOM 还不可操作
+            // 1.此时页面呈现的是 未经vue编译的 dom结构
+            // 2.所有对dom的操作，最终都不生效。因为在moutend之前，会用虚拟dom转换成真实dom然后插入页面
+            beforeMount() {
+                console.log('beforeMount');
+                console.log(this);
+                debugger;
+                // document.querySelector("h2").innerText = '哈哈'
+            },
+            
+            // 1.此时页面呈现的是 vue编译的 dom结构
+            // 2.所有对dom的操作均有效(尽可能避免)，至此初始化结束，一般在此进行：
+            // 开启定时器，发送网络请求，订阅消息，绑定自定义事件，等初始化操作
+            mounted() {
+                console.log("mounted");
+                console.log(this);
+                debugger;
+            }
+        })
+    </script>
+</html>

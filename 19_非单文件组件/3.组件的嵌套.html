@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="../js/vue2.7.js"></script>
+</head>
+<body>
+
+    <!-- 
+        1.关于VueComponent
+            1.school组件的本质是一个名为VueComponent的构造函数，由Vue定义的。Vue.extend是指向一个函数，这个函数返回了另外1个构造函数
+
+            2.当使用vue组件 即 <school></school>的时候，Vue会创建school组件的实例对象，即vue执行 new VueComponent(options)
+
+            3.特别注意:每次调用Vue.extend,返回的都是一个全新的VueComponent
+
+            4.关于this的指向
+                1.组件配置中
+                    data函数，methods中的函数，watch中的函数，computed的函数，它的this均是 VueComponent实例对象
+                2. new Vue()配置中
+                    data函数，methods函数，watch函数，computed函数，它们的this均是vue的实力对象
+                
+    -->
+    <div id="root">
+        <!-- <app></app> -->
+    </div>
+
+    <script type="text/javascript">
+
+          // 定义子组件
+        const student = Vue.extend({
+            name : "student",
+            template : `<div>
+                <h1>学生名称:{{name}}</h1>
+                <h2>学生地址:{{address}}</h2>
+                </div>`,
+            data() {
+                return {
+                    name : "明",
+                    address : "洛阳"
+                }
+            }
+        })
+
+        // 定义父组件
+        const school = Vue.extend({
+            name : "school",
+            template : `<div>
+                <h1>学校名称:{{name}}</h1>
+                <h2>学校地址:{{address}}</h2>
+                <student></student>
+                </div>`,
+            data() {
+                return {
+                    name : "尚硅谷",
+                    address : "北京"
+                }
+            },
+            components:{
+                student
+            }
+        })
+
+        // 定义hello组件
+        const hello = Vue.extend({
+            name : "helloComponent",
+            template : `<div>
+                <h1>欢迎来到尚硅谷学习</h1>
+                </div>`    
+        })
+
+        // 定义app组件
+        const app = Vue.extend({
+            template : `
+                <div>
+                    <hello></hello>
+                    <school></school>
+                </div>`,
+            components:{
+                school,
+                hello
+            }
+        })
+
+
+        new Vue({
+            el : "#root",
+            template : `<app></app>`,
+            data() {
+                return {
+                    msg : "你好"
+                }
+            },
+            components:{
+               app
+            }
+        })
+    </script>
+</body>
+</html>

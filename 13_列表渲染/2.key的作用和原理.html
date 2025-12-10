@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+            <!--
+            1. vue的key有什么作用  
+                1.虚拟dom中key的作用
+                    key是虚拟dom对象的标识，当数据发生改变的时候，Vue会根据 新数据 生成 新的虚拟Dom
+                    随后vue进行。新虚拟dom 和 旧虚拟dom 的差异进行比较，比较规则如下
+                
+                2.对比规则：
+                    1.旧虚拟dom中找到了新虚拟dom相同的key：
+                        1.1 若虚拟dom中内容没变，直接使用之前的真实dom
+                        1.2 若虚拟dom中的内容发生改变了，则生成新的真实dom，随后替换掉页面的真实dom
+
+                    2. 旧虚拟dom中没有找到新虚拟dom中相同的key
+                        创新新的真实dom，随后渲染到页面
+                
+                3.用index作为key可能引发的问题
+                    1.若对数据进行：逆序添加，逆序删除等破坏顺序的操作
+                        会产生没有必要的真实dom更新 =》 页面效果没问题，但是效率低
+                    
+                    2. 若结构中还包含输入类的dom
+                        会产生错误的dom更新 =》 界面有问题
+                
+                4. 开发中如何选择key
+                    1.最好使用每条数据的唯一标识作为key，比如id，手机号，身份证号，学号等唯一值
+                    2.如果不存在对数据进行逆序添加，逆序删除等破坏顺序的操作，仅用于渲染列表展示
+                        使用index作为key没有问题
+
+            -->
+<body>
+    <div id="root">
+        <!-- 遍历数组 -->
+        <h2>遍历数组</h2>
+        <button @click="add">添加小趣</button>
+        <ul>
+            <!-- index作为元素唯一标识,input框输入内容后，调用add方法，在数组头部插入新的数据
+                vue diff算法通过index进行虚拟dom比对，发现index为0的新数据与旧数据相比不同，重新渲染新数据，但是input框一样，仍然保留
+                后果：在旧数据内的第一个input输入的内容变成了新数据的input框，后续所有渲染的数据，input框都变成了之前输入的元素的值
+            -->
+            <li v-for="(item,index) in persons" :key="index">
+                <!-- {{item}} -->
+                {{item.name}} - {{item.age}}
+                <input type="text">
+            </li>
+        </ul>
+    </div>
+    <script>
+        new Vue({
+            el: "#root",
+            data: {
+                persons: [
+                    { id: 1, name: 'xiaoming', age: 28 },
+                    { id: 2, name: 'xiaohong', age: 29 },
+                    { id: 3, name: 'xiaolan', age: 30 }
+                ]
+
+            }
+            ,
+            methods: {
+                add() {
+                    const p = { id: 4, name: "xiaoqu", age: 31 };
+                    this.persons.unshift(p);
+                }
+            }
+        })
+    </script>
+</body>
+
+</html>

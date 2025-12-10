@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Vue v-model Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+
+    <!-- 
+        computed vs watch
+            1.computed能完成的功能,watch都可以完成
+            2.watch能完成的功能，computed不一定能完成，例如:watch可以进行异步操作
+        两个重要的小原则：
+            1.所被Vue管理的函数，最好写成普通函数，这样this的指向才是vm 或者 组件对象
+            2.所有不被Vue管理的函数(定时器的回调函数，ajax的回调函数)，最好写成箭头函数，这样this的指向才是vm 或 组件实例对象
+    
+    -->
+
+
+    <div id="app">
+        <input type="text" v-model="firstName"> <br>
+        <input type="text" v-model="lastName"> <br>
+        全名:<span>{{fullName}}</span>
+
+    </div>
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+        const vm = new Vue({
+            el: '#app',
+            data: {
+                firstName: "张",
+                lastName: "三",
+                fullName: "张-三"
+            },
+            watch: {
+                firstName: {
+                    deep: true,
+                    handler(newValue) {
+                        // setTimeout里面的回调函数是独立执行的，箭头函数作为回调,箭头函数没自身的this会向外寻找，找的是vue对象的的this,
+                        // 这里的this指向vue对象，所以能访问到lastName属性
+                        setTimeout(() => {
+                            console.log("箭头函数this:" + this)
+                            this.fullName = newValue + "-" + this.lastName;
+                        }, 1000);
+
+                        // 回调函数独立执行，this指向的是window,this.name输出undefined
+                        // setTimeout(function () {
+                        //      console.log("普通函数this:" + this)
+                        //     this.fullName = newValue + "-" + this.lastName;
+                        // }, 1000)
+                    }
+                },
+                lastName: {
+                    deep: true,
+                    handler(newValue) {
+                        this.fullName = this.firstName + "-" + newValue
+                    }
+                }
+            }
+        })
+        console.log(vm)
+    </script>
+</body>
+
+</html>
+
+
+<!-- 这是关于 JavaScript **`setTimeout`** 中 `this` 的一个非常好的问题，它涉及到 Vue 实例、普通函数、和箭头函数之间的 `this` 差异。
+
+-----
+
+## 🧐 `setTimeout` 中的 `this` 解析
+
+在您提供的 Vue 代码中，`settimeout`（`setTimeout`）内部的 `this` 行为取决于您使用了**普通函数**还是**箭头函数**作为回调：
+
+### 1\. 箭头函数 (`setTimeout(() => {...})`)
+
+在您当前的代码中，您使用了箭头函数：
+
+```javascript
+setTimeout(() => {
+    console.log("箭头函数this:" + this);
+    this.fullName = newValue + "-" + this.lastName;
+}, 1000);
+```
+
+  * **`this` 的指向：** `this` 指向 **Vue 实例对象 (`vm`)**。
+  * **原因：** **箭头函数没有自己的 `this`**。它会捕获其定义时所在的**外部作用域**的 `this`。在这个例子中，箭头函数是在 `watch` 选项中 `firstName` 的 `handler` 方法内定义的，而 `handler` 方法被 Vue 调用时，其内部的 `this` 已经被 Vue 绑定为当前的 Vue 实例 (`vm`)。因此，箭头函数会继承这个 Vue 实例的 `this`。
+
+### 2\. 普通函数 (`setTimeout(function() {...})`)
+
+如果您使用普通函数作为回调（您注释掉的部分）：
+
+```javascript
+// setTimeout(function () {
+//      console.log("普通函数this:" + this)
+//     this.fullName = newValue + "-" + this.lastName;
+// }, 1000)
+```
+
+  * **`this` 的指向：** 在浏览器环境中，`this` 默认指向 **`window` 对象**（或在严格模式下是 `undefined`）。
+  * **原因：** `setTimeout` 的回调函数是作为**独立函数**执行的，而不是作为任何对象的方法被调用。在非严格模式下，当一个函数被独立调用时，其内部的 `this` 默认指向全局对象（在浏览器中就是 `window`）。因此，`this.fullName` 实际上尝试访问 `window.fullName`，这与您的 Vue 实例无关，所以您无法设置 `vm.fullName`。
+
+-----
+
+## 💡 关于“`new`” 和 `this` 的误解
+
+您提到：
+
+> **“不是当有对象 new 这个函数的时候，这个函数的 this 是指向的当前对象么”**
+
+您说的这句话是**正确的**，但它仅适用于两种情况：
+
+1.  **构造函数 (`new Function()`)：** 当使用 `new` 关键字调用一个函数时，这个函数（作为构造函数）内部的 `this` 确实会指向新创建的实例对象。
+2.  **Vue 实例 (`new Vue({...})`)：** 您的代码中 `const vm = new Vue({...})` 就是这种情况，`new Vue` 导致了 `vm` 内部的方法（例如 `watch` 里的 `handler`）中的 `this` 指向 `vm`。
+
+**然而，`setTimeout` 的回调函数（无论是普通还是箭头）** **都不是** **通过 `new` 调用的，也不是作为 Vue 实例的内置方法调用的。** 它是被浏览器或 Node.js 的计时器机制在预定时间点**独立执行**的。
+
+  * **普通函数**独立执行 $\rightarrow$ `this` 默认指向 `window`。
+  * **箭头函数**独立执行 $\rightarrow$ `this` 继承定义它的外部作用域的 `this` (即 Vue 实例)。
+
+总结来说，在 Vue 的 `watch` **内部**，用**箭头函数**作为 `setTimeout` 回调是保持 `this` 指向 Vue 实例的**标准做法**。
+
+-----
+
+## 🎯 下一步您可以了解
+
+  * **JavaScript 中 `this` 的五种绑定规则** (默认绑定、隐式绑定、显式绑定、`new` 绑定、箭头函数)。
+  * **如何使用 `call`/`apply`/`bind`** (显式绑定) 来手动设置普通函数回调的 `this`（如果您不想用箭头函数）。
+
+您想让我演示一下如何使用 `bind` 来修复普通函数回调的 `this` 吗？ -->

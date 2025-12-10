@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        .basic {
+            width: 400px;
+            height: 100px;
+            border: 1px solid black;
+        }
+
+        .happy {
+            border: 10px solid red;
+            background-color: skyblue;
+        }
+
+        .sad {
+            border: 10px solid green;
+            background-color: lightcoral;
+        }
+
+        .normal {
+            border: 1px solid gray;
+            background-color: gray;
+        }
+
+        .atguigu1 {
+            background-color: brown;
+        }
+
+        .atguigu2 {
+            size: 32px;
+            color: blue;
+        }
+
+        .atguigu3 {
+            border-radius: 20%;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 
+        1. class样式
+            写法 :class='xxx' xxx可以是字符串、对象、数组
+                字符串的写法适用于：类名不确定，要动态获取。字符串是data属性里面定义的变量：变量的值为具体的class名称
+                对象写法适用于：绑定多个样式，动态获取。对象里面的key为class名称，value是布尔值，true加载，false不加在
+                数组：绑定多个样式，不确定。数组里面是class名称的字符串
+        
+        2. style样式
+            :style = "{fontSize:xxx}" 对象写法：key为css的属性名称
+            :style = "[a,b]",a,b为data里面定义的属性，样式对象，格式为上面的对象写法
+    
+    -->
+    <div id="root" class="basic">
+        <!-- 绑定class样式 字符串写法：读取变量：变量值为class的名称，可以与基本的class合并。适用于：样式的类名不确定，需要动态指定 -->
+        <div class="basic" :class="mood" @click="changeMood">
+            {{name}}
+        </div><br />
+
+
+        <!-- 绑定class样式-数组写法：适用于：要绑定的样式个数不确定，名字也不确定 -->
+        <div class="basic" :class="arr">
+            {{name}}
+        </div>
+        <input type="button" value="添加atguigu3的class" @click="addMood">
+        <input type="button" value="移除atguigu1的class" @click="removeMood">
+        <br /><br />
+
+
+        <!-- 绑定class样式-对象写法：适用于：要绑定的样式个数确定，名字不确定-->
+        <div class="basic" :class="classObj">
+            {{name}}
+        </div>
+        <input type="button" value="修改atguigu1的class" @click="changeObjClass(1)">
+        <input type="button" value="修改atguigu2的class" @click="changeObjClass(2)">
+        <input type="button" value="修改atguigu3的class" @click="changeObjClass(3)">
+        <br /><br />
+
+
+        <!-- 绑定style样式-对象写法 -->
+        <div class="basic" :style="styleObj">
+            {{name}}
+        </div>
+        <br /><br />
+
+        <!-- 绑定style样式-数组写法 -->
+        <div class="basic" :style="[styleObj,styleObj2]">
+            {{name}}
+        </div>
+        <br /><br />
+    </div>
+
+    <script>
+        new Vue({
+            el: '#root',
+            data: {
+                name: "ming",
+                mood: "normal",
+                arr: ['atguigu1', 'atguigu2'],
+                classObj: {
+                    atguigu1: true,
+                    atguigu2: false,
+                    atguigu3: true
+                },
+                styleObj: {
+                    fontSize: '40px',
+                    color: 'red',
+                },
+
+                styleObj2: {
+                    backgroundColor: 'skyBlue'
+                }
+            },
+            methods: {
+                changeMood() {
+                    this.mood = 'happy'
+                },
+                addMood() {
+                    this.arr.push("atguigu3")
+                },
+                removeMood() {
+                    this.arr.shift();
+                },
+                changeObjClass(value) {
+                    if (value === 1) {
+                        this.classObj.atguigu1 = !this.classObj.atguigu1;
+                    } else if (value === 2) {
+                        this.classObj.atguigu2 = !this.classObj.atguigu2;
+                    } else if (value === 3) {
+                        this.classObj.atguigu3 = !this.classObj.atguigu3;
+                    }
+                }
+            }
+        })
+    </script>
+</body>
+
+</html>

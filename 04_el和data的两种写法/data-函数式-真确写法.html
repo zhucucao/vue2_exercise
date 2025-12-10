@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>正确的 Demo：data 为函数</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        .counter-container {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h2>计数器组件的正确用法</h2>
+        <p>注意：点击一个计数器的按钮，另一个不会受到影响。</p>
+        <hr>
+
+        <div class="counter-container">
+            <h3>第一个计数器</h3>
+            <my-counter></my-counter>
+        </div>
+
+        <div class="counter-container">
+            <h3>第二个计数器</h3>
+            <my-counter></my-counter>
+        </div>
+    </div>
+
+    <script>
+        // 定义一个组件，它的 data 是一个返回对象的函数。
+        // 这是正确的写法，保证了每个组件实例的数据独立。
+        const MyCounter = {
+            template: `
+                <div>
+                    <p>你点击了 {{ count }} 次。</p>
+                    <button @click="increment">点击我</button>
+                </div>
+            `,
+            // 这是一个正确的写法！
+            // 每次创建新的 <my-counter> 实例时，都会调用这个函数，
+            // 从而返回一个新的、独立的数据对象。
+            data() {
+                return {
+                    count: 0
+                };
+            },
+            methods: {
+                increment() {
+                    this.count++;
+                    console.log(`当前计数器的值：${this.count}`);
+                }
+            }
+        };
+
+        new Vue({
+            el: '#app',
+            components: {
+                'my-counter': MyCounter
+            }
+        });
+    </script>
+</body>
+</html>

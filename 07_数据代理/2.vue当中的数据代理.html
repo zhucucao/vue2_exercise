@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <h2>学校名称: {{name}}</h2>
+        <h2>学校地址: {{address}}</h2>
+    </div>
+    
+    <!--
+    1.Vue当中的数据代理
+        通过vm对象来代理data对象中属性的操作 (读/写)
+    2.Vue中数据代理的好处
+        直接可以通过vue的实例来直接访问属性，例如插值语法中直接访问data的属性名称
+    3.基本原理
+        通过Object.defineProperty()把data当中的所有的属性都添加到vue实例也就是vm身上
+        为每1个添加到vm当中的属性，都指定1个 getter/setter方法
+        在getter/setter方法内部去操作(读/写)data当中的属性          
+    -->
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+
+        let data = {
+            name: "atgugu",
+            address: "宏福科技园"
+        }
+        const vm = new Vue({
+            el: '#app',
+            data: data
+        })
+    </script>
+</body>
+
+</html>

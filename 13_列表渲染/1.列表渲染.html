@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="root">
+
+        <!-- 
+            v-for指令
+                1.用于展示列表数据
+                2.语法。v-for="(item,index) in xxx" :key="yyy",
+                3.可遍历：数组，对象，字符串（用的很少），指定次数（用的更少）
+        -->
+        <!-- 遍历数组 -->
+         <h2>遍历数组</h2>
+         <ul>
+            <li v-for="(item,index) in persons" :key="index">
+                <!-- {{item}} -->
+                 id:  {{item.id}}  name:  {{item.name}} age: {{item.age}} 数组下标: {{index}} 
+            </li>
+         </ul>
+
+         <!-- 遍历对象 -->
+         <h2>遍历对象</h2>
+          <ul>
+            <li v-for="(value,key,index) in car" :key="key">
+                    {{key}} : {{value}} : - {{index}}
+            </li>
+         </ul>
+
+          <!-- 遍历字符串 -->
+         <h2>遍历字符串</h2>
+          <ul>
+            <li v-for="(char,index) in str" :key="index">
+                    {{char}} : {{index}} : 
+            </li>
+         </ul>
+
+         <!-- 遍历指定次数 -->
+           <h2>遍历指定次数</h2>
+          <ul>
+            <li v-for="(value,index) in 5" :key="index">
+                    {{value}} : {{index}} : 
+            </li>
+         </ul>
+    </div>
+    <script>
+        new Vue({
+            el : "#root",
+            data : {
+                persons: [
+                    {id:1,name:'xiaoming',age:28},
+                    {id:2,name:'xiaohong',age:29},
+                    {id:3,name:'xiaolan',age:30}
+                ],
+                car : {
+                    name : '奥迪a7',
+                    color : "black",
+                    price : "80w"
+                },
+                str : "abcdefg"
+            }
+        })
+    </script>
+</body>
+</html>

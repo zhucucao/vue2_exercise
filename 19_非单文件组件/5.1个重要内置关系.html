@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="../js/vue2.7.js"></script>
+</head>
+<body>
+
+    <!-- 
+        1. VueComponent.propotype.__proto__ == Vue.prototype. (VueComponent 和 Vue均是构造函数)
+        即:VueComponent构造函数的原型对象的隐式引用 等于 Vue构造函数的原型对象
+        2. 为什么要有这个关系，让组件对象也就是VueComponent的实例(例如定义组件后，在html中使用组件，这个过程就是VueComponent的实例创建)
+        可以访问Vue原型上的属性、方法
+
+    -->
+    <div id="app">
+        <school></school>
+    </div>
+
+    <script type="text/javascript">
+        //定义。school 组件
+        // Vue.extend返回1个VueComponent构造函数。
+        // 真正创建实例的时候是在html中声明 <school></school>，这时候通过VueComponent的构造函数创建对象
+        // 而VueComponent的原型对象prototype的隐式引用__proto__是指向Vue的原型对象prototype的，所以按照原型链调用规则
+        // VueComponent的实例可以使用Vue构造函数的原型对象中定义的属性
+        const school = Vue.extend({
+            name : "school",
+            template : `
+                <div>
+                    <h1>{{address}}</h1>
+                </div>    
+            `,
+            data() {
+                return {
+                    address : "BJ"
+                }
+            }
+        });
+
+        console.log("@",school)
+
+
+        new Vue({
+            el : "#app",
+            data(){
+              return {
+                msg : "hello"
+              }
+            },
+            components: {
+                school
+            }
+        })
+    </script>
+</body>
+</html>

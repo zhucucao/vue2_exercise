@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 2 深度监视示例</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="email"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button.danger {
+            background-color: #f44336;
+        }
+        button.danger:hover {
+            background-color: #da190b;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .status.saved {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.unsaved {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .hobby-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .hobby-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .change-log {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .change-log h4 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .log-entry {
+            padding: 5px;
+            margin: 5px 0;
+            background-color: #e9ecef;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <h2>👤 用户配置编辑器（深度监视演示）</h2>
+        
+        <div class="form-group">
+            <label>姓名：</label>
+            <input type="text" v-model="user.name" placeholder="请输入姓名">
+        </div>
+
+        <div class="form-group">
+            <label>年龄：</label>
+            <input type="number" v-model="user.profile.age" placeholder="请输入年龄">
+        </div>
+
+        <div class="form-group">
+            <label>邮箱：</label>
+            <input type="email" v-model="user.profile.email" placeholder="请输入邮箱">
+        </div>
+
+        <div class="form-group">
+            <label>爱好：</label>
+            <div v-for="(hobby, index) in user.profile.hobbies" :key="index" class="hobby-item">
+                <input 
+                    type="text" 
+                    v-model="user.profile.hobbies[index]" 
+                    :placeholder="'爱好 ' + (index + 1)"
+                >
+                <button class="danger" @click="removeHobby(index)">删除</button>
+            </div>
+            <button @click="addHobby">➕ 添加爱好</button>
+        </div>
+
+        <div class="form-group">
+            <label>地址：</label>
+            <input type="text" v-model="user.profile.address.city" placeholder="城市">
+            <input type="text" v-model="user.profile.address.street" placeholder="街道" style="margin-top: 5px;">
+        </div>
+
+        <div :class="['status', saveStatus === '已保存' ? 'saved' : 'unsaved']">
+            💾 保存状态: <strong>{{ saveStatus }}</strong>
+            <span v-if="lastSaveTime"> | 最后保存: {{ lastSaveTime }}</span>
+        </div>
+
+        <button :disabled="saveStatus === '已保存'" @click="manualSave">
+            💾 手动保存
+        </button>
+
+        <button @click="resetForm">🔄 重置表单</button>
+
+        <div class="change-log">
+            <h4>📝 变更日志：</h4>
+            <div v-for="(log, index) in changeLog" :key="index" class="log-entry">
+                {{ log }}
+            </div>
+            <p v-if="changeLog.length === 0">暂无变更记录</p>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                user: {
+                    name: '张三',
+                    profile: {
+                        age: 25,
+                        email: 'zhangsan@example.com',
+                        hobbies: ['篮球', '音乐', '阅读'],
+                        address: {
+                            city: '北京',
+                            street: '朝阳区'
+                        }
+                    }
+                },
+                saveStatus: '已保存',
+                lastSaveTime: null,
+                changeLog: [],
+                lastSavedData: null
+            },
+            watch: {
+                // 深度监视整个user对象
+                user: {
+                    handler: function(newVal, oldVal) {
+                        this.handleUserChange();
+                    },
+                    deep: true,      // 启用深度监视
+                    immediate: true  // 立即执行一次
+                },
+                
+                // 单独监视姓名变化（演示特定属性监视）
+                'user.name': function(newName, oldName) {
+                    this.addToLog(`姓名变更: ${oldName} → ${newName}`);
+                },
+                
+                // 监视数组长度变化
+                'user.profile.hobbies.length': function(newLength, oldLength) {
+                    this.addToLog(`爱好数量变更: ${oldLength} → ${newLength}`);
+                }
+            },
+            created() {
+                // 初始化保存数据副本
+                this.lastSavedData = this.deepClone(this.user);
+                // 创建防抖保存函数
+                this.debouncedSave = _.debounce(this.saveData, 1500);
+            },
+            methods: {
+                // 处理用户数据变化
+                handleUserChange() {
+                    if (this.saveStatus === '已保存') {
+                        this.saveStatus = '未保存';
+                    }
+                    this.debouncedSave();
+                },
+                
+                // 添加爱好
+                addHobby() {
+                    this.user.profile.hobbies.push('');
+                    this.addToLog('添加了新爱好字段');
+                },
+                
+                // 删除爱好
+                removeHobby(index) {
+                    const removedHobby = this.user.profile.hobbies[index];
+                    this.user.profile.hobbies.splice(index, 1);
+                    this.addToLog(`删除了爱好: ${removedHobby || '空爱好'}`);
+                },
+                
+                // 手动保存
+                manualSave() {
+                    this.saveData();
+                },
+                
+                // 保存数据
+                saveData() {
+                    // 模拟API调用
+                    this.addToLog('开始保存数据...');
+                    
+                    setTimeout(() => {
+                        this.lastSavedData = this.deepClone(this.user);
+                        this.saveStatus = '已保存';
+                        this.lastSaveTime = new Date().toLocaleTimeString();
+                        this.addToLog('✅ 数据保存成功！');
+                    }, 500);
+                },
+                
+                // 重置表单
+                resetForm() {
+                    if (confirm('确定要重置表单吗？所有未保存的更改将会丢失！')) {
+                        this.user = this.deepClone(this.lastSavedData);
+                        this.saveStatus = '已保存';
+                        this.addToLog('表单已重置');
+                    }
+                },
+                
+                // 添加日志
+                addToLog(message) {
+                    const timestamp = new Date().toLocaleTimeString();
+                    this.changeLog.unshift(`[${timestamp}] ${message}`);
+                    // 只保留最近10条日志
+                    if (this.changeLog.length > 10) {
+                        this.changeLog.pop();
+                    }
+                },
+                
+                // 深拷贝函数
+                deepClone(obj) {
+                    return JSON.parse(JSON.stringify(obj));
+                }
+            }
+        });
+    </script>
+</body>
+</html>

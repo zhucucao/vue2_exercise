@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <!-- 
+        条件渲染
+            1.v-if
+                写法：
+                    1. v-if="表达式"
+                    2. v-else-if="表达式"
+                    3. v-else = "表达式"
+                适用于：切换频率较低的场景
+                特点：不展示的dom直接移除
+                注意：v-if 可以和 v-else-if,v-else一起使用，但要求结构必须是连贯的，中间不能有其他没有v-if相关指令判断的元素混入
+
+            2 v-show
+                写法:
+                    v-show="表达式"
+                    适用于：切换频率比较高的场景
+                    特点：不展示的dom元素未被移除    
+    
+    -->
+    <div id="root">
+        <h2>当前的值是:{{n}}</h2>
+        <button @click="n++">点我++</button>
+
+        <!-- 使用v-show做条件渲染 -->
+         <h2 v-show="true">v-show:布尔值：欢迎你:{{name}}</h2>
+         <h2 v-show="1 === 1">v-show:表达式计算布尔值:欢迎你:{{name}}</h2>
+
+         <!--使用v-if进行条件渲染:v-if为false的时候，整个dom是不加在的，而v-show为false的时候是通过display属性隐藏显示的 -->
+        <h2 v-if="true">v-if:布尔值：欢迎你:{{name}}</h2>
+         <h2 v-if="1 === 1">v-if:表达式计算布尔值:欢迎你:{{name}}</h2>
+
+
+         <div v-if="n ===1">n=1渲染:vue</div>
+         <div v-if="n ===2 ">n===2渲染Angular</div>
+         <div v-if="n ===3 ">n==3 渲染React</div>
+
+
+         <hr>
+         <!-- v-else v-else-if -->
+         <h1>v-if v-else-if v-else</h1>
+         <div v-if="n ===1">v-if n=1渲染:vue</div>
+         <div v-else-if="n ===2 ">v-else-if n===2渲染Angular</div>
+         <div v-else>v-else 渲染React</div>
+
+         <hr>
+         <h1>template结合v-if</h1>
+         <!-- template会在v-if为ture的情况下加载，template不会成为dom中的一部分 -->
+         <template v-if="1">
+            <h2>你好</h2>
+            <h2>明</h2>
+            <h2>天会更好</h2>
+         </template>
+    </div>
+
+    <script>
+        new Vue({
+            el : '#root',
+            data : {
+                n : 0,
+                name : "ming"
+            }
+        })
+    </script>
+</body>
+</html>

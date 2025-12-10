@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Vue v-model Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+
+    <!-- 
+        data与el有两种写法
+            1. el有两种写法
+                (1) new Vue对象的时候指定el属性挂在的dom元素
+                (2) 先创建Vue对象，随后再通过 vm.$mount('#root')指定el的值
+            
+            2。 data有两种写法
+                (1) 对象式
+                (2) 函数式
+                    如何选择：目前两种都可以接受，但是在学习到组件的时候，在组件中：data必须用函数式，否则会报错
+            3. 重要原则：
+                由Vue管理的函数，一定不要写箭头函数，一旦写了箭头函数,this指向的是window而不是当前创建的vue对象了
+    -->
+
+    <div id="app">
+        <h1>你好,{{message}}</h1>
+    </div>
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+
+        // el的第一种写法
+        //    const v = new Vue({
+        //     el : '#app',
+        //     data: {
+        //         message : "叫啊叫啊"
+        //     }
+        //    })
+        //    console.log(v)
+
+
+        // 第二种写法
+        //  const v = new Vue({
+        //     data: {
+        //         message : "叫啊叫啊"
+        //     }
+        //    })
+        //    v.$mount("#app")
+
+
+        // data的两种写法
+        const v = new Vue({
+            el : '#app',
+            // data的第一种写法：对象式
+            // data: {
+            //     message: "叫啊叫啊"
+            // }
+
+             // data的第二种写法:函数式
+             data:function() {
+                // data函数是通过Vue的实例对象调用的，此处的this是Vue的实例对象。因此：不能使用箭头函数，箭头函数没有自身的this
+                console.log("@@@",this);
+                return {
+                    message : "函数时对象"
+                }
+             }
+        })
+
+       
+
+
+
+    </script>
+</body>
+
+</html>

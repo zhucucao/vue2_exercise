@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Vue v-model Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+
+<body>
+
+    <div id="app">
+        <input type="text" v-model="firstName"> <br>
+        <input type="text" v-model="lastName"> <br>
+        <!-- 只要vue当中的数据发生改变，vue就需要重新解析模板，fullName方法重新调用 -->
+        <div>{{fullName()}}</div>
+    </div>
+
+    <script>
+        Vue.config.productionTip = false;//组织vue在启动的时候生成 生产提示
+        new Vue({
+            el : '#app',
+            data : {
+                firstName : "张",
+                lastName : "三"
+            },
+            methods:{
+                fullName() {
+                    console.log("@@@")
+                    return this.firstName + "-" + this.lastName;
+                }
+            }
+        })
+    </script>
+</body>
+
+</html>
